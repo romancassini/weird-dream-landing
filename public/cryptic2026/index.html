@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Roman's Christmas Cryptic 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FAF8F5;
+      --paper-card: #FFFFFF;
+      --ink: #1A1A1A;
+      --ink-muted: #5C5852;
+      --crimson: #8B1E2D;
+      --crimson-soft: #F7E8EA;
+      --evergreen: #1F4E3D;
+      --evergreen-soft: #E6F0EC;
+      --gold-soft: #F5ECD7;
+      --border-ink: #2B2825;
+      --border-subtle: #E2DDD5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-masthead {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    .font-serif-clue {
+      font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Crossword Grid Styling */
+    .crossword-board {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      grid-template-rows: repeat(13, 1fr);
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1 / 1;
+      border: 2.5px solid var(--border-ink);
+      background-color: var(--border-ink);
+      gap: 1px;
+      user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 4px 20px rgba(26, 26, 26, 0.08);
+    }
+
+    .cw-cell {
+      position: relative;
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    .cw-cell.black {
+      background-color: var(--ink);
+      cursor: default;
+    }
+
+    /* Active word & active cell highlights */
+    .cw-cell.in-word {
+      background-color: var(--evergreen-soft);
+    }
+
+    .cw-cell.active {
+      background-color: var(--gold-soft);
+      box-shadow: inset 0 0 0 2px var(--crimson);
+      z-index: 2;
+    }
+
+    /* Clue number in top-left */
+    .cw-num {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(7px, 1.75vw, 10px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      pointer-events: none;
+    }
+
+    /* Letter inside cell */
+    .cw-letter {
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(13px, 3.6vw, 22px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+      text-transform: uppercase;
+      margin-top: 3px;
+      pointer-events: none;
+    }
+
+    /* Checked / Revealed states */
+    .cw-cell.incorrect .cw-letter {
+      color: #C62828;
+    }
+    .cw-cell.incorrect::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top right, transparent 47%, rgba(198, 40, 40, 0.55) 48%, rgba(198, 40, 40, 0.55) 52%, transparent 53%);
+      pointer-events: none;
+    }
+
+    .cw-cell.revealed .cw-letter {
+      color: var(--crimson);
+    }
+
+    .cw-cell.verified .cw-letter {
+      color: var(--evergreen);
+    }
+
+    /* British Cryptic Word-Break Bars (thick inner border) */
+    .cw-cell.bar-right::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -1px;
+      width: 3.5px;
+      background-color: var(--ink);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .cw-cell.bar-bottom::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3.5px;
+      background-color: var(--ink);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* British Cryptic Hyphen Separators (small centred tick on border) */
+    .cw-cell.hyphen-bottom::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: -3px;
+      width: 7px;
+      height: 5px;
+      background-color: var(--ink);
+      border-radius: 1px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Hidden mobile keyboard proxy input (16px prevents iOS Safari auto-zoom) */
+    #keyboard-proxy {
+      position: fixed;
+      top: -100px;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      font-size: 16px;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    /* Clue list styling */
+    .clue-item {
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      border-left: 3px solid transparent;
+    }
+    .clue-item:hover {
+      background-color: #F3EFE8;
+    }
+    .clue-item.active-clue {
+      background-color: var(--evergreen-soft);
+      border-left-color: var(--evergreen);
+    }
+    .clue-item.completed .clue-text {
+      text-decoration: line-through;
+      color: #8A847B;
+    }
+
+    /* Custom subtle scrollbars for desktop clue lists */
+    .clue-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .clue-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .clue-scroll::-webkit-scrollbar-thumb {
+      background-color: #D6D0C6;
+      border-radius: 9999px;
+    }
+
+    /* Dropdown menus */
+    .dropdown-menu {
+      transform-origin: top right;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .dropdown-menu.hidden {
+      display: none;
+    }
+
+    /* Post-completion inline explainer card */
+    .clue-explainer {
+      background-color: #FAF7F2;
+      border-left: 2.5px solid var(--crimson);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#E6F0EC] selection:text-[#1F4E3D]">
+
+  <!-- Hidden Input Proxy for Reliable Mobile & Desktop Typing -->
+  <input
+    type="text"
+    id="keyboard-proxy"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="characters"
+    spellcheck="false"
+    inputmode="text"
+    aria-label="Crossword letter input"
+  />
+
+  <!-- Masthead Header -->
+  <header class="border-b-2 border-[#1A1A1A] bg-[#FAF8F5]">
+    <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8B1E2D]">
+          <span>Festive Edition</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>13 &times; 13 Cryptic</span>
+        </div>
+        <h1 class="font-masthead text-2xl sm:text-3xl font-bold tracking-tight text-[#1A1A1A] leading-tight mt-0.5">
+          Roman's Christmas Cryptic 2026
+        </h1>
+      </div>
+
+      <!-- Toolbar Controls -->
+      <div class="flex items-center flex-wrap gap-2 pt-1 sm:pt-0">
+        <!-- Progress Pill -->
+        <div id="progress-badge" class="text-xs font-medium text-[#5C5852] bg-white border border-[#E2DDD5] rounded-full px-3 py-1.5 mr-1">
+          0 / 116
+        </div>
+
+        <!-- Setter's Explainers Button (Unlocked on Completion) -->
+        <button
+          type="button"
+          id="btn-open-explainers"
+          class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-[#1F4E3D] text-white hover:bg-[#173C2F] active:scale-[0.98] transition shadow-sm"
+        >
+          <span>Setter's Explainers</span>
+        </button>
+
+        <!-- Check Dropdown -->
+        <div class="relative" id="check-dropdown-wrap">
+          <button
+            type="button"
+            id="btn-check-menu"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#D4CEC4] bg-white text-[#1A1A1A] hover:bg-[#F3EFE8] active:scale-[0.98] transition"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <span>Check</span>
+            <svg class="w-3.5 h-3.5 text-[#5C5852]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="check-menu" class="dropdown-menu hidden absolute right-0 mt-1.5 w-40 bg-white border border-[#E2DDD5] rounded-xl shadow-lg py-1 z-30">
+            <button type="button" data-action="check-letter" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#FAF8F5] text-[#1A1A1A]">Check Letter</button>
+            <button type="button" data-action="check-word" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#FAF8F5] text-[#1A1A1A]">Check Word</button>
+            <button type="button" data-action="check-grid" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#FAF8F5] text-[#1A1A1A]">Check Grid</button>
+          </div>
+        </div>
+
+        <!-- Reveal Dropdown -->
+        <div class="relative" id="reveal-dropdown-wrap">
+          <button
+            type="button"
+            id="btn-reveal-menu"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#D4CEC4] bg-white text-[#1A1A1A] hover:bg-[#F3EFE8] active:scale-[0.98] transition"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <span>Reveal</span>
+            <svg class="w-3.5 h-3.5 text-[#5C5852]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="reveal-menu" class="dropdown-menu hidden absolute right-0 mt-1.5 w-40 bg-white border border-[#E2DDD5] rounded-xl shadow-lg py-1 z-30">
+            <button type="button" data-action="reveal-letter" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#FAF8F5] text-[#1A1A1A]">Reveal Letter</button>
+            <button type="button" data-action="reveal-word" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#FAF8F5] text-[#1A1A1A]">Reveal Word</button>
+            <div class="my-1 border-t border-[#EFECE6]"></div>
+            <button type="button" data-action="reveal-all" class="w-full text-left px-3.5 py-2 text-sm hover:bg-[#F7E8EA] text-[#8B1E2D] font-medium">Reveal All</button>
+          </div>
+        </div>
+
+        <!-- Clear Grid Button -->
+        <button
+          type="button"
+          id="btn-clear-grid"
+          class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#D4CEC4] bg-white text-[#5C5852] hover:text-[#8B1E2D] hover:border-[#8B1E2D]/40 hover:bg-[#F7E8EA]/50 active:scale-[0.98] transition"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Active Clue Bar + 13x13 Grid -->
+      <div class="lg:col-span-6 xl:col-span-6 flex flex-col items-center">
+
+        <!-- Sticky Active Clue Banner (especially handy on mobile) -->
+        <div class="sticky top-0 z-20 w-full max-w-[540px] mb-3 bg-[#1F4E3D] text-white rounded-xl shadow-md px-3 py-2.5 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="btn-prev-clue"
+            class="shrink-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+            aria-label="Previous clue"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+
+          <div id="active-clue-display" class="flex-1 min-w-0 text-center sm:text-left px-1 cursor-pointer" title="Tap to toggle Across / Down">
+            <div class="flex items-center justify-center sm:justify-start gap-1.5">
+              <span id="active-clue-label" class="text-[11px] font-bold uppercase tracking-wider bg-[#8B1E2D] text-white px-1.5 py-0.5 rounded">1A</span>
+              <span class="text-[11px] text-white/75 hidden sm:inline">Tap cell again or press Space to switch direction</span>
+            </div>
+            <p id="active-clue-text" class="font-serif-clue text-sm sm:text-[15px] leading-snug mt-1 text-white">
+              Sappers changing shift number for refit (13)
+            </p>
+            <p id="active-clue-explainer" class="hidden text-xs leading-snug mt-1.5 pt-1.5 border-t border-white/20 text-[#F5ECD7]">
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="btn-next-clue"
+            class="shrink-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+            aria-label="Next clue"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- 13x13 Crossword Grid -->
+        <div id="crossword-board" class="crossword-board rounded-sm overflow-hidden" role="grid" aria-label="13 by 13 Cryptic Crossword Grid"></div>
+
+        <!-- Subtle Legend / Help Footer under Grid -->
+        <div class="w-full max-w-[540px] mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5C5852] px-1">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-1 bg-[#1A1A1A] rounded-xs"></span> Word break</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2 h-1.5 bg-[#1A1A1A] rounded-xs"></span> Hyphen</span>
+          </div>
+          <span id="save-status" class="text-[11px] text-[#7A746B]">Progress auto-saved</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Clue Lists -->
+      <div class="lg:col-span-6 xl:col-span-6 w-full">
+
+        <!-- Post-Completion Inline Explainers Toggle Bar -->
+        <div id="explainers-toggle-bar" class="hidden mb-3 flex items-center justify-between gap-2 bg-[#E6F0EC] border border-[#1F4E3D]/25 rounded-xl px-3.5 py-2">
+          <span class="text-xs font-semibold text-[#1F4E3D] tracking-wide uppercase">Puzzle Solved &bull; Explainers Unlocked</span>
+          <button
+            type="button"
+            id="btn-toggle-inline-explainers"
+            class="text-xs font-semibold text-[#8B1E2D] hover:underline focus:outline-none"
+          >
+            Hide Inline Explainers
+          </button>
+        </div>
+
+        <!-- Mobile Tabs (Across / Down) -->
+        <div class="flex lg:hidden border-b border-[#D8D2C8] mb-3 bg-white rounded-t-xl overflow-hidden">
+          <button type="button" id="tab-across" class="flex-1 py-2.5 text-sm font-semibold uppercase tracking-wider border-b-2 border-[#8B1E2D] text-[#8B1E2D] bg-[#FAF8F5]">
+            Across
+          </button>
+          <button type="button" id="tab-down" class="flex-1 py-2.5 text-sm font-semibold uppercase tracking-wider border-b-2 border-transparent text-[#5C5852]">
+            Down
+          </button>
+        </div>
+
+        <!-- Desktop Side-by-Side / Mobile Tabbed Clue Panels -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Across Panel -->
+          <section id="panel-across" class="bg-white border border-[#E2DDD5] rounded-xl shadow-sm overflow-hidden flex flex-col lg:max-h-[610px]">
+            <div class="hidden lg:flex items-center justify-between px-4 py-2.5 border-b border-[#E2DDD5] bg-[#FAF8F5]">
+              <h2 class="font-masthead text-base font-bold uppercase tracking-wider text-[#1A1A1A]">Across</h2>
+              <span class="text-xs text-[#5C5852]">12 clues</span>
+            </div>
+            <ul id="list-across" class="clue-scroll divide-y divide-[#F0ECE4] overflow-y-auto p-1.5 space-y-0.5"></ul>
+          </section>
+
+          <!-- Down Panel -->
+          <section id="panel-down" class="hidden lg:flex bg-white border border-[#E2DDD5] rounded-xl shadow-sm overflow-hidden flex-col lg:max-h-[610px]">
+            <div class="hidden lg:flex items-center justify-between px-4 py-2.5 border-b border-[#E2DDD5] bg-[#FAF8F5]">
+              <h2 class="font-masthead text-base font-bold uppercase tracking-wider text-[#1A1A1A]">Down</h2>
+              <span class="text-xs text-[#5C5852]">14 clues</span>
+            </div>
+            <ul id="list-down" class="clue-scroll divide-y divide-[#F0ECE4] overflow-y-auto p-1.5 space-y-0.5"></ul>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-[#1A1A1A] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg">
+    Message
+  </div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white border border-[#E2DDD5] rounded-2xl shadow-2xl max-w-sm w-full p-5">
+      <h3 id="confirm-title" class="font-masthead text-xl font-bold text-[#1A1A1A]">Are you sure?</h3>
+      <p id="confirm-body" class="text-sm text-[#5C5852] mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" id="confirm-cancel" class="px-4 py-2 text-sm font-medium rounded-lg border border-[#D4CEC4] text-[#1A1A1A] hover:bg-[#FAF8F5] transition">
+          Cancel
+        </button>
+        <button type="button" id="confirm-ok" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#8B1E2D] text-white hover:bg-[#721724] transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Festive Completion Modal -->
+  <div id="win-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-[2px] p-4">
+    <div class="bg-[#FAF8F5] border-2 border-[#1F4E3D] rounded-2xl shadow-2xl max-w-md w-full p-6 text-center relative overflow-hidden">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#E6F0EC] text-[#1F4E3D] text-3xl mb-3">
+        &#127876;
+      </div>
+      <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#8B1E2D]">Puzzle Complete</div>
+      <h3 class="font-masthead text-2xl sm:text-3xl font-bold text-[#1A1A1A] mt-1">Congratulations!</h3>
+      <p class="font-serif-clue text-base text-[#4A4640] mt-2 leading-relaxed">
+        Splendid work — you have solved every clue in <strong>Roman's Christmas Cryptic 2026</strong>. The setter's full clue explainers are now unlocked.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button type="button" id="win-read-explainers" class="w-full sm:w-auto px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#8B1E2D] text-white hover:bg-[#721724] transition shadow-sm">
+          Read Clue Explainers
+        </button>
+        <button type="button" id="win-close" class="w-full sm:w-auto px-5 py-2.5 text-sm font-semibold rounded-xl bg-white border border-[#D4CEC4] text-[#1A1A1A] hover:bg-[#F3EFE8] transition">
+          Return to Grid
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setter's Explainers Modal -->
+  <div id="explainers-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-[2px] p-3 sm:p-6">
+    <div class="bg-[#FAF8F5] border border-[#D4CEC4] rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#E2DDD5] bg-white">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8B1E2D]">Roman's Christmas Cryptic 2026</div>
+          <h3 class="font-masthead text-xl sm:text-2xl font-bold text-[#1A1A1A]">Setter's Clue Explainers</h3>
+        </div>
+        <button
+          type="button"
+          id="explainers-close"
+          class="w-9 h-9 rounded-full border border-[#E2DDD5] bg-[#FAF8F5] hover:bg-[#F3EFE8] flex items-center justify-center text-[#1A1A1A] transition"
+          aria-label="Close explainers"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="overflow-y-auto p-5 space-y-6 clue-scroll">
+        <section>
+          <h4 class="font-masthead text-lg font-bold uppercase tracking-wider text-[#1F4E3D] border-b border-[#D4CEC4] pb-1.5 mb-3">Across</h4>
+          <div id="modal-explainers-across" class="space-y-3"></div>
+        </section>
+        <section>
+          <h4 class="font-masthead text-lg font-bold uppercase tracking-wider text-[#1F4E3D] border-b border-[#D4CEC4] pb-1.5 mb-3">Down</h4>
+          <div id="modal-explainers-down" class="space-y-3"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. PUZZLE DATA & GRID DEFINITION
+      // =====================================================================
+      const STORAGE_KEY = 'romans_christmas_cryptic_2026_v1';
+      const GRID_SIZE = 13;
+
+      const SOLUTION_ROWS = [
+        'REFURBISHMENT',
+        'O#R#E#D#A#B#E',
+        'BYANDBY#SPORT',
+        '##C###L#H#L#E',
+        'ARTY#GLORIANA',
+        'Y#A#E#S#A###T',
+        'APLOMB#STAPLE',
+        'T###D#S#E#I#T',
+        'OLIGARCH#GCSE',
+        'L#B#S#A###A##',
+        'LEIGH#MELISSA',
+        'A#Z#E#P#O#S#L',
+        'HEADSWILLROLL'
+      ];
+
+      const CLUES_DATA = {
+        across: [
+          { num: 1,  row: 0,  col: 0, answer: 'REFURBISHMENT', displayAnswer: 'REFURBISHMENT', text: 'Sappers changing shift number for refit (13)', explainer: "Definition: refit. RE (Sappers, i.e. Royal Engineers) + anagram ('changing') of SHIFT NUMBER (FURBISHMENT)." },
+          { num: 8,  row: 2,  col: 0, answer: 'BYANDBY',       displayAnswer: 'BY AND BY',     text: 'What two optimistic stockbrokers do, I heard, in the end? (2,3,2)', explainer: "Definition: in the end. Homophone ('I heard') of BUY AND BUY (what two optimistic stockbrokers do)." },
+          { num: 9,  row: 2,  col: 8, answer: 'SPORT',         displayAnswer: 'SPORT',         text: "Show left part of ship - ship's left (5)", explainer: "Definition: Show. S (ship's left, i.e. leftmost letter of 'ship') + PORT (left part of ship)." },
+          { num: 10, row: 4,  col: 0, answer: 'ARTY',          displayAnswer: 'ARTY',          text: 'Bohemian may retry regularly (4)', explainer: "Definition: Bohemian. Even letters ('regularly') of mAy ReTrY." },
+          { num: 11, row: 4,  col: 5, answer: 'GLORIANA',      displayAnswer: 'GLORIANA',      text: 'Original cast losing one, a queen (8)', explainer: "Definition: queen (Elizabeth I). Anagram ('cast') of ORIGINAL minus I ('losing one') = GLORIAN, + A." },
+          { num: 13, row: 6,  col: 0, answer: 'APLOMB',        displayAnswer: 'APLOMB',        text: 'Confidence sounds like a fruit? (6)', explainer: "Definition: Confidence. Homophone ('sounds like') of A PLUM (a fruit)." },
+          { num: 14, row: 6,  col: 7, answer: 'STAPLE',        displayAnswer: 'STAPLE',        text: 'Chief smashes plates (6)', explainer: "Definition: Chief. Anagram ('smashes') of PLATES." },
+          { num: 17, row: 8,  col: 0, answer: 'OLIGARCH',      displayAnswer: 'OLIGARCH',      text: 'Rich, goal-crazed tycoon (8)', explainer: "Definition: tycoon. Anagram ('crazed') of RICH GOAL." },
+          { num: 19, row: 8,  col: 9, answer: 'GCSE',          displayAnswer: 'GCSE',          text: "Girls choose secondary education, primarily the result of Mel's hard work (4)", explainer: "Definition: the result of Mel's hard work. First letters ('primarily') of Girls Choose Secondary Education." },
+          { num: 20, row: 10, col: 0, answer: 'LEIGH',         displayAnswer: 'LEIGH',         text: "Miss O'Hara in final eight (5)", explainer: "Definition: Miss O'Hara (actress Vivien Leigh, who played Scarlett O'Hara). Hidden ('in') in finaL EIGHt." },
+          { num: 21, row: 10, col: 6, answer: 'MELISSA',       displayAnswer: 'MELISSA',       text: 'My favourite lemon cut down and tossed back by one recoiling donkey (7)', explainer: "Definition: My favourite (the setter's wife!). LEM (LEMON 'cut down') reversed ('tossed back') = MEL + I (one) + SSA (ASS, 'donkey', reversed / 'recoiling')." },
+          { num: 24, row: 12, col: 0, answer: 'HEADSWILLROLL', displayAnswer: 'HEADS WILL ROLL', text: "There will be trouble if Easter Island residents' desires turn (5,4,4)", explainer: "Definition: There will be trouble. HEADS (Easter Island residents, the Moai statues) + WILL (desires) + ROLL (turn)." }
+        ],
+        down: [
+          { num: 1,  row: 0,  col: 0,  answer: 'ROB',       displayAnswer: 'ROB',       text: "Basically, Roman's only brother! (3)", explainer: "All-in-one (&lit) clue: Definition is the whole clue. First letters ('Basically') of Roman's Only Brother." },
+          { num: 2,  row: 0,  col: 2,  answer: 'FRACTAL',   displayAnswer: 'FRACTAL',   text: 'Flat arc altered element of chaos theory (7)', explainer: "Definition: element of chaos theory. Anagram ('altered') of FLAT ARC." },
+          { num: 3,  row: 0,  col: 4,  answer: 'RED',       displayAnswer: 'RED',       text: 'Before dinner, some wine (3)', explainer: "Definition: wine. Hidden ('some') in befoRE Dinner." },
+          { num: 4,  row: 0,  col: 6,  answer: 'IDYLLS',    displayAnswer: 'IDYLLS',    text: 'Stars on the radio deliver romantic scenes (6)', explainer: "Definition: romantic scenes. Homophone ('on the radio') of IDOLS (stars)." },
+          { num: 5,  row: 0,  col: 8,  answer: 'HASHRATE',  displayAnswer: 'HASHRATE',  text: 'Pot price is primary cryptomining metric (8)', explainer: "Definition: primary cryptomining metric. HASH (pot) + RATE (price)." },
+          { num: 6,  row: 0,  col: 10, answer: 'EBOLA',     displayAnswer: 'EBOLA',     text: 'A bit of your ear brought up disease (5)', explainer: "Definition: disease. A LOBE (a bit of your ear) reversed ('brought up', in a Down clue)." },
+          { num: 7,  row: 0,  col: 12, answer: 'TETEATETE', displayAnswer: 'TETE-A-TETE', text: "Privately, Arteta drops Arsenal's front two with double extra time leading up to Emirates' opener (4-1-4)", explainer: "Definition: Privately. TETA (ARTETA minus AR, 'Arsenal's front two') + ET + ET ('double extra time') reversed ('up', in a Down clue) = TETEATET, followed by ('leading to') E ('Emirates' opener')." },
+          { num: 10, row: 4,  col: 0,  answer: 'AYATOLLAH', displayAnswer: 'AYATOLLAH', text: "Religious leader's sigh of relief about year on island (9)", explainer: "Definition: Religious leader. AAH (sigh of relief) surrounding ('about') Y (year) + ATOLL (island)." },
+          { num: 12, row: 5,  col: 4,  answer: 'EMDASHES',  displayAnswer: 'EM DASHES', text: "Setter's revolted and runs — signs of AI involvement? (2,6)", explainer: "Definition: signs of AI involvement?. ME (Setter) reversed ('revolted') = EM, + DASHES (runs)." },
+          { num: 15, row: 6,  col: 10, answer: 'PICASSO',   displayAnswer: 'PICASSO',   text: "Artist's photograph: a clandestine American WW2 unit retrospective (7)", explainer: "Definition: Artist. PIC (photograph) + A + SSO (OSS, clandestine American WW2 unit, reversed / 'retrospective')." },
+          { num: 16, row: 7,  col: 6,  answer: 'SCAMPI',    displayAnswer: 'SCAMPI',    text: 'Little Simon eats flamboyant prawn starter (6)', explainer: "Definition: prawn starter. SI (Little Simon) containing ('eats') CAMP (flamboyant)." },
+          { num: 18, row: 8,  col: 2,  answer: 'IBIZA',     displayAnswer: 'IBIZA',     text: 'Independent business shortened a favoured holiday retreat (5)', explainer: "Definition: favoured holiday retreat. I (Independent) + BIZ (business shortened) + A." },
+          { num: 22, row: 10, col: 8,  answer: 'LOL',       displayAnswer: 'LOL',       text: '"Hello, love" conceals shorthand hilarity (3)', explainer: "Definition: shorthand hilarity. Hidden ('conceals') in helLO, Love." },
+          { num: 23, row: 10, col: 12, answer: 'ALL',       displayAnswer: 'ALL',       text: "Shopping centre missing its opening? That's the lot (3)", explainer: "Definition: That's the lot. MALL (shopping centre) minus its first letter ('missing its opening')." }
+        ]
+      };
+
+      // Word-break bars and hyphen separators keyed by "row,col"
+      const BAR_RIGHT = new Set(['2,1', '2,4', '12,4', '12,8']);
+      const BAR_BOTTOM = new Set(['6,4']);
+      const HYPHEN_BOTTOM = new Set(['3,12', '4,12']);
+
+      // =====================================================================
+      // 2. DERIVED STRUCTURES & STATE
+      // =====================================================================
+      const clueMap = { across: {}, down: {} };
+      const orderedClues = [];
+      const cellToClues = Array.from({ length: GRID_SIZE }, () =>
+        Array.from({ length: GRID_SIZE }, () => ({ across: null, down: null }))
+      );
+      const cellNumbers = {};
+      let totalWhiteCells = 0;
+
+      // Count white cells
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (SOLUTION_ROWS[r][c] !== '#') totalWhiteCells++;
+        }
+      }
+
+      // Build clue lookup & cell memberships
+      ['across', 'down'].forEach((dir) => {
+        CLUES_DATA[dir].forEach((clue) => {
+          const cells = [];
+          for (let i = 0; i < clue.answer.length; i++) {
+            const r = dir === 'across' ? clue.row : clue.row + i;
+            const c = dir === 'across' ? clue.col + i : clue.col;
+            cells.push({ r, c });
+            cellToClues[r][c][dir] = clue.num;
+          }
+          const enriched = { ...clue, dir, cells, id: `${clue.num}-${dir}` };
+          clueMap[dir][clue.num] = enriched;
+          orderedClues.push(enriched);
+          cellNumbers[`${clue.row},${clue.col}`] = clue.num;
+        });
+      });
+
+      // User state
+      let userGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+      let cellStatus = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill('')); // '', 'incorrect', 'verified', 'revealed'
+      let activeRow = 0;
+      let activeCol = 0;
+      let activeDir = 'across';
+      let hasCelebrated = false;
+      let isCompleted = false;
+      let showInlineExplainers = true;
+
+      // DOM References
+      const boardEl = document.getElementById('crossword-board');
+      const proxyInput = document.getElementById('keyboard-proxy');
+      const activeClueLabel = document.getElementById('active-clue-label');
+      const activeClueText = document.getElementById('active-clue-text');
+      const activeClueExplainer = document.getElementById('active-clue-explainer');
+      const activeClueDisplay = document.getElementById('active-clue-display');
+      const listAcrossEl = document.getElementById('list-across');
+      const listDownEl = document.getElementById('list-down');
+      const progressBadge = document.getElementById('progress-badge');
+      const saveStatus = document.getElementById('save-status');
+      const toastEl = document.getElementById('toast');
+
+      const btnOpenExplainers = document.getElementById('btn-open-explainers');
+      const explainersToggleBar = document.getElementById('explainers-toggle-bar');
+      const btnToggleInlineExplainers = document.getElementById('btn-toggle-inline-explainers');
+      const explainersModal = document.getElementById('explainers-modal');
+      const explainersClose = document.getElementById('explainers-close');
+      const modalExplainersAcross = document.getElementById('modal-explainers-across');
+      const modalExplainersDown = document.getElementById('modal-explainers-down');
+
+      const confirmModal = document.getElementById('confirm-modal');
+      const confirmTitle = document.getElementById('confirm-title');
+      const confirmBody = document.getElementById('confirm-body');
+      const confirmOk = document.getElementById('confirm-ok');
+      const confirmCancel = document.getElementById('confirm-cancel');
+      const winModal = document.getElementById('win-modal');
+      const winClose = document.getElementById('win-close');
+      const winReadExplainers = document.getElementById('win-read-explainers');
+
+      // Element caches for fast rendering
+      const cellEls = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+      const clueEls = {};
+
+      // =====================================================================
+      // 3. PERSISTENCE (localStorage)
+      // =====================================================================
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ userGrid, cellStatus, hasCelebrated, isCompleted })
+          );
+          saveStatus.textContent = 'Progress auto-saved';
+        } catch (err) {
+          // Ignore storage quota / private mode errors
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.userGrid) && parsed.userGrid.length === GRID_SIZE) {
+            userGrid = parsed.userGrid;
+          }
+          if (Array.isArray(parsed.cellStatus) && parsed.cellStatus.length === GRID_SIZE) {
+            cellStatus = parsed.cellStatus;
+          }
+          if (typeof parsed.hasCelebrated === 'boolean') {
+            hasCelebrated = parsed.hasCelebrated;
+          }
+          if (typeof parsed.isCompleted === 'boolean') {
+            isCompleted = parsed.isCompleted;
+          }
+        } catch (err) {
+          // Ignore malformed storage
+        }
+      }
+
+      // =====================================================================
+      // 4. BOARD & CLUE LIST RENDERING
+      // =====================================================================
+      function buildBoard() {
+        boardEl.innerHTML = '';
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = document.createElement('div');
+            const isBlack = SOLUTION_ROWS[r][c] === '#';
+            cell.className = isBlack ? 'cw-cell black' : 'cw-cell';
+            cell.setAttribute('role', 'gridcell');
+
+            if (!isBlack) {
+              const key = `${r},${c}`;
+              if (BAR_RIGHT.has(key)) cell.classList.add('bar-right');
+              if (BAR_BOTTOM.has(key)) cell.classList.add('bar-bottom');
+              if (HYPHEN_BOTTOM.has(key)) cell.classList.add('hyphen-bottom');
+
+              if (cellNumbers[key]) {
+                const numSpan = document.createElement('span');
+                numSpan.className = 'cw-num';
+                numSpan.textContent = cellNumbers[key];
+                cell.appendChild(numSpan);
+              }
+
+              const letterSpan = document.createElement('span');
+              letterSpan.className = 'cw-letter';
+              cell.appendChild(letterSpan);
+
+              cell.addEventListener('click', () => handleCellTap(r, c));
+            }
+
+            boardEl.appendChild(cell);
+            cellEls[r][c] = cell;
+          }
+        }
+      }
+
+      function buildClueLists() {
+        const renderList = (dir, container) => {
+          container.innerHTML = '';
+          CLUES_DATA[dir].forEach((clue) => {
+            const li = document.createElement('li');
+            li.className = 'clue-item rounded-lg px-2.5 py-2 cursor-pointer flex flex-col gap-1.5';
+            li.dataset.dir = dir;
+            li.dataset.num = clue.num;
+
+            li.innerHTML = `
+              <div class="flex items-start gap-2">
+                <span class="font-bold text-xs text-[#8B1E2D] w-5 shrink-0 pt-0.5 text-right">${clue.num}</span>
+                <span class="clue-text font-serif-clue text-[14px] leading-snug text-[#1A1A1A] flex-1">${escapeHtml(clue.text)}</span>
+                <span class="clue-check hidden text-[#1F4E3D] text-xs font-bold shrink-0 pt-0.5" aria-label="Filled">&#10003;</span>
+              </div>
+              <div class="clue-explainer hidden ml-7 px-2.5 py-1.5 rounded-r-md text-xs leading-relaxed text-[#4A4640]">
+                <span class="font-bold text-[#1F4E3D] tracking-wide">${escapeHtml(clue.displayAnswer)}</span>
+                <span class="text-[#8A847B] mx-1">&mdash;</span>
+                <span>${escapeHtml(clue.explainer)}</span>
+              </div>
+            `;
+
+            li.addEventListener('click', () => selectClue(dir, clue.num, true));
+            container.appendChild(li);
+            clueEls[`${clue.num}-${dir}`] = li;
+          });
+        };
+
+        renderList('across', listAcrossEl);
+        renderList('down', listDownEl);
+      }
+
+      function buildExplainersModal() {
+        const renderSection = (dir, container) => {
+          container.innerHTML = '';
+          CLUES_DATA[dir].forEach((clue) => {
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-[#E2DDD5] rounded-xl p-3.5 shadow-xs';
+            card.innerHTML = `
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider bg-[#8B1E2D] text-white px-1.5 py-0.5 rounded">${clue.num}${dir === 'across' ? 'A' : 'D'}</span>
+                  <span class="font-bold text-sm tracking-wide text-[#1F4E3D]">${escapeHtml(clue.displayAnswer)}</span>
+                </div>
+              </div>
+              <p class="font-serif-clue text-sm text-[#1A1A1A] mt-1.5 italic">"${escapeHtml(clue.text)}"</p>
+              <p class="text-xs sm:text-sm text-[#4A4640] mt-1.5 leading-relaxed">${escapeHtml(clue.explainer)}</p>
+            `;
+            container.appendChild(card);
+          });
+        };
+
+        renderSection('across', modalExplainersAcross);
+        renderSection('down', modalExplainersDown);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getActiveClue() {
+        const num = cellToClues[activeRow][activeCol][activeDir];
+        if (num) return clueMap[activeDir][num];
+        const otherDir = activeDir === 'across' ? 'down' : 'across';
+        const otherNum = cellToClues[activeRow][activeCol][otherDir];
+        if (otherNum) {
+          activeDir = otherDir;
+          return clueMap[otherDir][otherNum];
+        }
+        return null;
+      }
+
+      function renderAll() {
+        const activeClue = getActiveClue();
+        const activeWordSet = new Set(
+          activeClue ? activeClue.cells.map(({ r, c }) => `${r},${c}`) : []
+        );
+
+        let filledCount = 0;
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (SOLUTION_ROWS[r][c] === '#') continue;
+            const cell = cellEls[r][c];
+            const letter = userGrid[r][c];
+            const status = cellStatus[r][c];
+
+            if (letter) filledCount++;
+
+            cell.querySelector('.cw-letter').textContent = letter;
+            cell.classList.toggle('active', r === activeRow && c === activeCol);
+            cell.classList.toggle('in-word', activeWordSet.has(`${r},${c}`));
+            cell.classList.toggle('incorrect', status === 'incorrect');
+            cell.classList.toggle('verified', status === 'verified');
+            cell.classList.toggle('revealed', status === 'revealed');
+          }
+        }
+
+        // Update progress badge
+        progressBadge.textContent = `${filledCount} / ${totalWhiteCells}`;
+
+        // Toggle post-completion explainer controls
+        btnOpenExplainers.classList.toggle('hidden', !isCompleted);
+        explainersToggleBar.classList.toggle('hidden', !isCompleted);
+        btnToggleInlineExplainers.textContent = showInlineExplainers
+          ? 'Hide Inline Explainers'
+          : 'Show Inline Explainers';
+
+        // Update active clue bar
+        if (activeClue) {
+          activeClueLabel.textContent = `${activeClue.num}${activeClue.dir === 'across' ? 'A' : 'D'}`;
+          activeClueText.textContent = activeClue.text;
+          if (isCompleted) {
+            activeClueExplainer.textContent = `${activeClue.displayAnswer} — ${activeClue.explainer}`;
+            activeClueExplainer.classList.remove('hidden');
+          } else {
+            activeClueExplainer.classList.add('hidden');
+          }
+        }
+
+        // Update clue list highlights, completion ticks & inline explainers
+        orderedClues.forEach((clue) => {
+          const el = clueEls[clue.id];
+          if (!el) return;
+          const isCurrent = activeClue && activeClue.id === clue.id;
+          const isComplete = clue.cells.every(({ r, c }) => userGrid[r][c] !== '');
+          el.classList.toggle('active-clue', isCurrent);
+          el.classList.toggle('completed', isComplete);
+          const checkIcon = el.querySelector('.clue-check');
+          if (checkIcon) checkIcon.classList.toggle('hidden', !isComplete);
+          const explainerEl = el.querySelector('.clue-explainer');
+          if (explainerEl) {
+            explainerEl.classList.toggle('hidden', !(isCompleted && showInlineExplainers));
+          }
+        });
+
+        // Scroll active clue into view on desktop
+        if (activeClue && window.innerWidth >= 1024) {
+          const el = clueEls[activeClue.id];
+          if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+
+      // =====================================================================
+      // 5. NAVIGATION & INPUT HANDLING
+      // =====================================================================
+      function focusKeyboard() {
+        proxyInput.value = '';
+        proxyInput.focus({ preventScroll: true });
+      }
+
+      function handleCellTap(r, c) {
+        if (SOLUTION_ROWS[r][c] === '#') return;
+
+        if (r === activeRow && c === activeCol) {
+          toggleDirection();
+        } else {
+          activeRow = r;
+          activeCol = c;
+          // If current direction has no clue here, switch to the valid one
+          if (!cellToClues[r][c][activeDir]) {
+            const other = activeDir === 'across' ? 'down' : 'across';
+            if (cellToClues[r][c][other]) activeDir = other;
+          }
+        }
+        renderAll();
+        focusKeyboard();
+      }
+
+      function toggleDirection() {
+        const other = activeDir === 'across' ? 'down' : 'across';
+        if (cellToClues[activeRow][activeCol][other]) {
+          activeDir = other;
+          renderAll();
+        }
+      }
+
+      function selectClue(dir, num, shouldFocus = false) {
+        const clue = clueMap[dir][num];
+        if (!clue) return;
+        activeDir = dir;
+        // Jump to first empty cell in word, or first cell if full
+        const firstEmpty = clue.cells.find(({ r, c }) => !userGrid[r][c]);
+        const target = firstEmpty || clue.cells[0];
+        activeRow = target.r;
+        activeCol = target.c;
+        renderAll();
+        if (shouldFocus) focusKeyboard();
+      }
+
+      function stepClue(delta) {
+        const current = getActiveClue();
+        const idx = current ? orderedClues.findIndex((c) => c.id === current.id) : 0;
+        const nextIdx = (idx + delta + orderedClues.length) % orderedClues.length;
+        const next = orderedClues[nextIdx];
+        selectClue(next.dir, next.num, true);
+      }
+
+      function inputLetter(char) {
+        const letter = char.toUpperCase().replace(/[^A-Z]/g, '');
+        if (!letter) return;
+
+        userGrid[activeRow][activeCol] = letter[0];
+        // Clear any previous check/error state when edited
+        if (cellStatus[activeRow][activeCol] !== 'revealed') {
+          cellStatus[activeRow][activeCol] = '';
+        }
+
+        // Advance to next cell in active word
+        const clue = getActiveClue();
+        if (clue) {
+          const idx = clue.cells.findIndex(({ r, c }) => r === activeRow && c === activeCol);
+          if (idx >= 0 && idx < clue.cells.length - 1) {
+            const next = clue.cells[idx + 1];
+            activeRow = next.r;
+            activeCol = next.c;
+          }
+        }
+
+        saveState();
+        renderAll();
+        checkVictory();
+      }
+
+      function handleBackspace() {
+        if (userGrid[activeRow][activeCol]) {
+          userGrid[activeRow][activeCol] = '';
+          cellStatus[activeRow][activeCol] = '';
+        } else {
+          const clue = getActiveClue();
+          if (clue) {
+            const idx = clue.cells.findIndex(({ r, c }) => r === activeRow && c === activeCol);
+            if (idx > 0) {
+              const prev = clue.cells[idx - 1];
+              activeRow = prev.r;
+              activeCol = prev.c;
+              userGrid[activeRow][activeCol] = '';
+              cellStatus[activeRow][activeCol] = '';
+            }
+          }
+        }
+        saveState();
+        renderAll();
+      }
+
+      function moveArrow(dr, dc) {
+        let r = activeRow + dr;
+        let c = activeCol + dc;
+        while (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+          if (SOLUTION_ROWS[r][c] !== '#') {
+            activeRow = r;
+            activeCol = c;
+            if (!cellToClues[r][c][activeDir]) {
+              const other = activeDir === 'across' ? 'down' : 'across';
+              if (cellToClues[r][c][other]) activeDir = other;
+            }
+            renderAll();
+            return;
+          }
+          r += dr;
+          c += dc;
+        }
+      }
+
+      // Mobile virtual keyboard capture via hidden proxy input
+      proxyInput.addEventListener('input', () => {
+        const val = proxyInput.value;
+        proxyInput.value = '';
+        if (!val) return;
+        const letters = val.toUpperCase().replace(/[^A-Z]/g, '');
+        for (const ch of letters) {
+          inputLetter(ch);
+        }
+      });
+
+      // Desktop & hardware keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeMenus();
+          if (!confirmModal.classList.contains('hidden')) closeConfirmModal();
+          if (!explainersModal.classList.contains('hidden')) closeExplainersModal();
+          if (!winModal.classList.contains('hidden')) {
+            winModal.classList.add('hidden');
+            winModal.classList.remove('flex');
+          }
+          return;
+        }
+
+        // Ignore shortcuts while a modal is open or modifier keys are held
+        if (
+          !confirmModal.classList.contains('hidden') ||
+          !winModal.classList.contains('hidden') ||
+          !explainersModal.classList.contains('hidden') ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.altKey
+        ) {
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          userGrid[activeRow][activeCol] = '';
+          cellStatus[activeRow][activeCol] = '';
+          saveState();
+          renderAll();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          moveArrow(-1, 0);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          moveArrow(1, 0);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          moveArrow(0, -1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          moveArrow(0, 1);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          toggleDirection();
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          stepClue(e.shiftKey ? -1 : 1);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          stepClue(1);
+        } else if (/^[a-zA-Z]$/.test(e.key)) {
+          e.preventDefault();
+          inputLetter(e.key);
+        }
+      });
+
+      // =====================================================================
+      // 6. CHECKING, REVEALING & VICTORY
+      // =====================================================================
+      function getAllWhiteCells() {
+        const list = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (SOLUTION_ROWS[r][c] !== '#') list.push({ r, c });
+          }
+        }
+        return list;
+      }
+
+      function checkCells(cells) {
+        let checked = 0;
+        let wrong = 0;
+        cells.forEach(({ r, c }) => {
+          const val = userGrid[r][c];
+          if (!val) return;
+          checked++;
+          if (val === SOLUTION_ROWS[r][c]) {
+            if (cellStatus[r][c] !== 'revealed') {
+              cellStatus[r][c] = 'verified';
+            }
+          } else {
+            cellStatus[r][c] = 'incorrect';
+            wrong++;
+          }
+        });
+
+        saveState();
+        renderAll();
+
+        if (checked === 0) {
+          showToast('Nothing entered to check yet.');
+        } else if (wrong === 0) {
+          showToast(checked === 1 ? 'That letter is correct!' : 'All checked letters are correct!');
+        } else {
+          showToast(`${wrong} ${wrong === 1 ? 'letter is' : 'letters are'} incorrect.`);
+        }
+      }
+
+      function revealCells(cells) {
+        cells.forEach(({ r, c }) => {
+          userGrid[r][c] = SOLUTION_ROWS[r][c];
+          cellStatus[r][c] = 'revealed';
+        });
+        saveState();
+        renderAll();
+        checkVictory();
+      }
+
+      function checkVictory() {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (SOLUTION_ROWS[r][c] === '#') continue;
+            if (userGrid[r][c] !== SOLUTION_ROWS[r][c]) return;
+          }
+        }
+
+        isCompleted = true;
+        if (!hasCelebrated) {
+          hasCelebrated = true;
+          winModal.classList.remove('hidden');
+          winModal.classList.add('flex');
+        }
+        saveState();
+        renderAll();
+      }
+
+      // =====================================================================
+      // 7. UI CONTROLS, DROPDOWNS, TABS & MODALS
+      // =====================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      let confirmCallback = null;
+      function openConfirmModal(title, body, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmBody.textContent = body;
+        confirmCallback = onConfirm;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      confirmCancel.addEventListener('click', closeConfirmModal);
+      confirmOk.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
+
+      winClose.addEventListener('click', () => {
+        winModal.classList.add('hidden');
+        winModal.classList.remove('flex');
+      });
+
+      function openExplainersModal() {
+        explainersModal.classList.remove('hidden');
+        explainersModal.classList.add('flex');
+      }
+
+      function closeExplainersModal() {
+        explainersModal.classList.add('hidden');
+        explainersModal.classList.remove('flex');
+      }
+
+      winReadExplainers.addEventListener('click', () => {
+        winModal.classList.add('hidden');
+        winModal.classList.remove('flex');
+        openExplainersModal();
+      });
+
+      btnOpenExplainers.addEventListener('click', openExplainersModal);
+      explainersClose.addEventListener('click', closeExplainersModal);
+      explainersModal.addEventListener('click', (e) => {
+        if (e.target === explainersModal) closeExplainersModal();
+      });
+
+      btnToggleInlineExplainers.addEventListener('click', () => {
+        showInlineExplainers = !showInlineExplainers;
+        renderAll();
+      });
+
+      // Dropdown toggles
+      const checkMenu = document.getElementById('check-menu');
+      const revealMenu = document.getElementById('reveal-menu');
+
+      function closeMenus() {
+        checkMenu.classList.add('hidden');
+        revealMenu.classList.add('hidden');
+      }
+
+      document.getElementById('btn-check-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !checkMenu.classList.contains('hidden');
+        closeMenus();
+        if (!isOpen) checkMenu.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-reveal-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !revealMenu.classList.contains('hidden');
+        closeMenus();
+        if (!isOpen) revealMenu.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', closeMenus);
+
+      // Menu Actions
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeMenus();
+          const action = btn.dataset.action;
+          const clue = getActiveClue();
+
+          if (action === 'check-letter') {
+            checkCells([{ r: activeRow, c: activeCol }]);
+          } else if (action === 'check-word' && clue) {
+            checkCells(clue.cells);
+          } else if (action === 'check-grid') {
+            checkCells(getAllWhiteCells());
+          } else if (action === 'reveal-letter') {
+            revealCells([{ r: activeRow, c: activeCol }]);
+          } else if (action === 'reveal-word' && clue) {
+            revealCells(clue.cells);
+          } else if (action === 'reveal-all') {
+            openConfirmModal(
+              'Reveal entire grid?',
+              'This will fill in all remaining answers for Roman\'s Christmas Cryptic 2026.',
+              () => revealCells(getAllWhiteCells())
+            );
+          }
+        });
+      });
+
+      // Clear Grid
+      document.getElementById('btn-clear-grid').addEventListener('click', () => {
+        openConfirmModal(
+          'Clear the grid?',
+          'This will erase all your entered letters and saved progress.',
+          () => {
+            userGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+            cellStatus = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+            hasCelebrated = false;
+            isCompleted = false;
+            saveState();
+            renderAll();
+            showToast('Grid cleared.');
+          }
+        );
+      });
+
+      // Prev / Next Clue & Active Bar Tap
+      document.getElementById('btn-prev-clue').addEventListener('click', () => stepClue(-1));
+      document.getElementById('btn-next-clue').addEventListener('click', () => stepClue(1));
+      activeClueDisplay.addEventListener('click', () => {
+        toggleDirection();
+        focusKeyboard();
+      });
+
+      // Mobile Tabs (Across / Down)
+      const tabAcross = document.getElementById('tab-across');
+      const tabDown = document.getElementById('tab-down');
+      const panelAcross = document.getElementById('panel-across');
+      const panelDown = document.getElementById('panel-down');
+
+      function setMobileTab(dir) {
+        if (dir === 'across') {
+          tabAcross.className = 'flex-1 py-2.5 text-sm font-semibold uppercase tracking-wider border-b-2 border-[#8B1E2D] text-[#8B1E2D] bg-[#FAF8F5]';
+          tabDown.className = 'flex-1 py-2.5 text-sm font-semibold uppercase tracking-wider border-b-2 border-transparent text-[#5C5852]';
+          panelAcross.classList.remove('hidden');
+          panelDown.classList.add('hidden');
+          panelDown.classList.add('lg:flex');
+        } else {
+          tabDown.className = 'flex-1 py-2.5 text-sm font-semibold uppercase tracking-wider border-b-2 border-[#8B1E2D] text-[#8B1E2D] bg-[#FAF8F5]';
+          tabAcross.className = 'flex-1 py-2.5 text-sm font-semibold uppercase tracking-wider border-b-2 border-transparent text-[#5C5852]';
+          panelDown.classList.remove('hidden');
+          panelAcross.classList.add('hidden');
+          panelAcross.classList.add('lg:flex');
+        }
+      }
+
+      tabAcross.addEventListener('click', () => setMobileTab('across'));
+      tabDown.addEventListener('click', () => setMobileTab('down'));
+
+      // =====================================================================
+      // 8. INITIALISE
+      // =====================================================================
+      loadState();
+      buildBoard();
+      buildClueLists();
+      buildExplainersModal();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
